@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeLab IDE</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- CodeMirror 5 (stable, CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════ -->
+  <header>
+    <div class="header-brand">
+      <span class="logo">⚡</span>
+      <div>
+        <h1>CodeLab IDE</h1>
+        <span>Online Code Editor</span>
+      </div>
+    </div>
+    <button id="theme-btn" class="btn btn-theme" title="Switch to Light Theme">☀️</button>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════
+       TOOLBAR
+  ═══════════════════════════════════════════════════ -->
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <label for="language-select" style="font-size:0.8rem;color:var(--text-muted);">Language:</label>
+      <select id="language-select">
+        <option value="html">HTML</option>
+        <option value="css">CSS</option>
+        <option value="javascript">JavaScript</option>
+        <option value="python">Python</option>
+      </select>
+    </div>
+
+    <div class="toolbar-divider"></div>
+
+    <div class="toolbar-group">
+      <button id="run-btn" class="btn btn-primary" title="Run code (Ctrl+Enter)">
+        ▶ <span>Run</span>
+      </button>
+      <button id="clear-btn" class="btn btn-danger" title="Clear editor">
+        🗑 <span>Clear</span>
+      </button>
+      <button id="copy-btn" class="btn btn-secondary" title="Copy code to clipboard">
+        📋 <span>Copy</span>
+      </button>
+    </div>
+
+    <div class="toolbar-divider"></div>
+
+    <div class="toolbar-group" style="font-size:0.78rem;color:var(--text-muted);">
+      <span title="Keyboard shortcut">Ctrl+Enter to Run</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       MAIN IDE CONTAINER
+  ═══════════════════════════════════════════════════ -->
+  <div class="ide-container">
+
+    <!-- ── Editor Pane ── -->
+    <div class="editor-pane">
+      <div class="pane-header">
+        <span>Editor</span>
+        <span id="lang-badge" class="lang-badge">HTML</span>
+      </div>
+      <div class="editor-wrapper" id="editor-wrapper"></div>
+    </div>
+
+    <!-- ── Drag Resizer ── -->
+    <div class="resizer" id="resizer" title="Drag to resize"></div>
+
+    <!-- ── Output Pane ── -->
+    <div class="output-pane">
+      <div class="output-tabs">
+        <div id="tab-preview" class="output-tab active" role="tab">🖥 Preview</div>
+        <div id="tab-console" class="output-tab" role="tab">💬 Console</div>
+      </div>
+
+      <div class="output-content">
+        <!-- Placeholder shown before first run -->
+        <div id="output-placeholder" class="output-placeholder">
+          <span class="ph-icon">▶</span>
+          <span>Click <strong>Run</strong> or press <kbd>Ctrl+Enter</kbd> to execute</span>
+        </div>
+
+        <!-- HTML/CSS preview iframe (sandboxed) -->
+        <iframe
+          id="preview-frame"
+          sandbox="allow-scripts allow-same-origin"
+          title="Preview output"
+          style="display:block;"
+        ></iframe>
+
+        <!-- JS console output -->
+        <div id="console-output" role="log" aria-live="polite"></div>
+
+        <!-- Python output (unused but reserved) -->
+        <div id="python-output" role="log" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       STATUS BAR
+  ═══════════════════════════════════════════════════ -->
+  <div class="status-bar">
+    <span class="status-item">⚡ CodeLab IDE</span>
+    <span class="status-item">Lang: <strong id="status-lang">HTML</strong></span>
+    <span class="status-item" id="status-cursor">Ln 1, Col 1</span>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ═══════════════════════════════════════════════════
+       SCRIPTS — CodeMirror core + modes + addons
+       NOTE: Add integrity="sha384-..." crossorigin="anonymous" attributes
+       to each CDN tag when deploying to production to enable Subresource
+       Integrity (SRI) checking. Hashes can be obtained from:
+       https://cdnjs.com/libraries/codemirror/5.65.16
+  ═══════════════════════════════════════════════════ -->
+  <!-- CodeMirror core -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <!-- Language modes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <!-- Addons -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <!-- Skulpt (Python in-browser) -->
+  <script src="https://skulpt.org/js/skulpt.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://skulpt.org/js/skulpt-stdlib.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <!-- App logic -->
+  <script src="script.js"></script>
+</body>
+</html>
